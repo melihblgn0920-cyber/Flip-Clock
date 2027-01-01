@@ -1,1 +1,2977 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Tab A8 Flip Clock v2</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --bg-glow: rgba(243, 243, 245, 0.045);
+      --surface: #0e0e11;
+      --surface-2: #16161b;
+      --surface-3: #1e1e25;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --card-top: #17171c;
+      --card-top-end: #0d0d11;
+      --card-bottom: #0d0d11;
+      --card-bottom-start: #09090c;
+      --card-divider: #030304;
+      --text: #f5f5f7;
+      --text-muted: #8a8a96;
+      --accent: #f5f5f7;
+      --accent-soft: rgba(245, 245, 247, 0.12);
+      --danger: #ff5b5b;
+      --ok: #46d18a;
+      --radius: 22px;
+      --clock-scale: 1;
+      --dim-opacity: 0;
+      --shift-x: 0px;
+      --shift-y: 0px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --clock-font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
 
+    body[data-theme="charcoal"] {
+      --bg: #0a0a0d;
+      --bg-glow: rgba(229, 229, 234, 0.06);
+      --surface: #141419;
+      --surface-2: #1c1c23;
+      --surface-3: #25252e;
+      --border: rgba(255, 255, 255, 0.10);
+      --card-top: #1f1f26;
+      --card-top-end: #141419;
+      --card-bottom: #18181f;
+      --card-bottom-start: #111116;
+      --text: #f0f0f4;
+      --text-muted: #9898a6;
+      --accent: #e5e5ea;
+      --accent-soft: rgba(229, 229, 234, 0.13);
+    }
+
+    body[data-theme="amber"] {
+      --bg: #000000;
+      --bg-glow: rgba(255, 179, 71, 0.09);
+      --surface: #100c07;
+      --surface-2: #19120a;
+      --surface-3: #24190d;
+      --border: rgba(255, 179, 71, 0.18);
+      --border-strong: rgba(255, 179, 71, 0.34);
+      --card-top: #1a120a;
+      --card-top-end: #0f0a05;
+      --card-bottom: #120c06;
+      --card-bottom-start: #0b0704;
+      --text: #ffb347;
+      --text-muted: #a67839;
+      --accent: #ffaa33;
+      --accent-soft: rgba(255, 170, 51, 0.15);
+    }
+
+    body[data-theme="night-red"] {
+      --bg: #000000;
+      --bg-glow: rgba(255, 89, 89, 0.08);
+      --surface: #100707;
+      --surface-2: #190a0a;
+      --surface-3: #240e0e;
+      --border: rgba(255, 89, 89, 0.20);
+      --border-strong: rgba(255, 89, 89, 0.36);
+      --card-top: #1a0909;
+      --card-top-end: #0d0404;
+      --card-bottom: #120606;
+      --card-bottom-start: #0a0303;
+      --text: #ff5959;
+      --text-muted: #9e4040;
+      --accent: #ff5959;
+      --accent-soft: rgba(255, 89, 89, 0.15);
+    }
+
+    body[data-theme="ice"] {
+      --bg: #000000;
+      --bg-glow: rgba(110, 193, 255, 0.09);
+      --surface: #090e14;
+      --surface-2: #0f1722;
+      --surface-3: #152130;
+      --border: rgba(110, 193, 255, 0.18);
+      --border-strong: rgba(110, 193, 255, 0.32);
+      --card-top: #101925;
+      --card-top-end: #090f17;
+      --card-bottom: #0b121b;
+      --card-bottom-start: #070c13;
+      --text: #d9eeff;
+      --text-muted: #6e91ae;
+      --accent: #6ec1ff;
+      --accent-soft: rgba(110, 193, 255, 0.16);
+    }
+
+    body[data-theme="emerald"] {
+      --bg: #000000;
+      --bg-glow: rgba(70, 209, 138, 0.08);
+      --surface: #07100c;
+      --surface-2: #0c1913;
+      --surface-3: #12241c;
+      --border: rgba(70, 209, 138, 0.18);
+      --border-strong: rgba(70, 209, 138, 0.32);
+      --card-top: #0d1c15;
+      --card-top-end: #07100c;
+      --card-bottom: #08130e;
+      --card-bottom-start: #050c09;
+      --text: #c9ffe3;
+      --text-muted: #5d997b;
+      --accent: #46d18a;
+      --accent-soft: rgba(70, 209, 138, 0.15);
+    }
+
+    /* Clock Font Families */
+    body[data-font="sans"] { --clock-font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body[data-font="mono"] { --clock-font: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace; }
+    body[data-font="serif"] { --clock-font: Georgia, "Times New Roman", "Liberation Serif", serif; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    #dim-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      opacity: var(--dim-opacity);
+      pointer-events: none;
+      z-index: 900;
+      transition: opacity 0.25s ease;
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(20, 20, 26, 0.94);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 950;
+      white-space: nowrap;
+      backdrop-filter: blur(12px);
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Ambient breathing aura */
+    .ambient-aura {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse 68% 54% at 50% 48%, var(--bg-glow) 0%, transparent 72%);
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      z-index: 1;
+    }
+
+    body[data-aura="on"] .ambient-aura {
+      opacity: 1;
+      animation: auraBreath 7s ease-in-out infinite;
+    }
+
+    @keyframes auraBreath {
+      0%, 100% { transform: scale(1); opacity: 0.72; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+
+    /* 3-page viewport container */
+    .viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      z-index: 2;
+    }
+
+    .page {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+      will-change: transform;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #page-home {
+      transform: translate(0, 0);
+      opacity: 1;
+      z-index: 10;
+    }
+
+    #page-widgets {
+      transform: translate(100%, 0);
+      opacity: 0.96;
+      z-index: 20;
+      background: var(--bg);
+      overflow-y: auto;
+      touch-action: pan-y;
+    }
+
+    #page-settings {
+      transform: translate(0, -100%);
+      opacity: 0.96;
+      z-index: 30;
+      background: var(--bg);
+      overflow-y: auto;
+      touch-action: pan-y;
+    }
+
+    body[data-view="widgets"] #page-home {
+      transform: translate(-24%, 0);
+      opacity: 0.3;
+    }
+
+    body[data-view="widgets"] #page-widgets {
+      transform: translate(0, 0);
+      opacity: 1;
+    }
+
+    body[data-view="settings"] #page-home {
+      transform: translate(0, 22%);
+      opacity: 0.2;
+    }
+
+    body[data-view="settings"] #page-settings {
+      transform: translate(0, 0);
+      opacity: 1;
+    }
+
+    /* Subtle edge grab hints */
+    .top-grab-hint {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 15px;
+      border-radius: 999px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      z-index: 15;
+    }
+
+    .top-grab-hint:hover, .top-grab-hint:active {
+      background: var(--accent-soft);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .grab-bar {
+      width: 34px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--border-strong);
+      display: inline-block;
+    }
+
+    .home-swipe-side {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 14px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      z-index: 15;
+    }
+
+    .home-swipe-side:hover {
+      background: var(--accent-soft);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .home-swipe-side svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    /* Floating glassmorphic bottom nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: rgba(14, 14, 18, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      z-index: 80;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.1s ease;
+    }
+
+    .nav-btn:active { transform: scale(0.96); }
+
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    .nav-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ================= HOME PAGE ================= */
+    #page-home {
+      justify-content: center;
+      align-items: center;
+      padding: 50px 24px 76px;
+    }
+
+    .shift-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      transform: translate(var(--shift-x), var(--shift-y));
+      transition: transform 1.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+      gap: clamp(18px, 3.2vh, 34px);
+    }
+
+    .shift-stage.jiggle {
+      animation: burnInJiggle 0.9s ease-in-out;
+    }
+
+    @keyframes burnInJiggle {
+      0% { transform: translate(var(--shift-x), var(--shift-y)); }
+      20% { transform: translate(calc(var(--shift-x) + 4px), calc(var(--shift-y) - 3px)); }
+      40% { transform: translate(calc(var(--shift-x) - 4px), calc(var(--shift-y) + 2px)); }
+      60% { transform: translate(calc(var(--shift-x) + 2px), calc(var(--shift-y) + 3px)); }
+      80% { transform: translate(calc(var(--shift-x) - 2px), calc(var(--shift-y) - 2px)); }
+      100% { transform: translate(var(--shift-x), var(--shift-y)); }
+    }
+
+    .clock-info-top {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      color: var(--text-muted);
+      font-size: clamp(13px, 1.7vw, 17px);
+      font-weight: 500;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    .info-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      opacity: 0.55;
+    }
+
+    .home-weather-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+
+    .flip-clock-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(10px, 2.2vw, 26px);
+      transform: scale(var(--clock-scale));
+      transform-origin: center center;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .flip-group {
+      display: flex;
+      align-items: center;
+      gap: clamp(6px, 0.9vw, 12px);
+    }
+
+    .flip-colon {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(12px, 2.4vw, 26px);
+      padding: 0 2px;
+      opacity: 0.78;
+      transition: opacity 0.28s ease;
+    }
+
+    .flip-colon.dim { opacity: 0.20; }
+
+    .flip-colon span {
+      width: clamp(8px, 1.15vw, 14px);
+      height: clamp(8px, 1.15vw, 14px);
+      border-radius: 50%;
+      background: var(--text);
+      box-shadow: 0 0 12px var(--accent-soft);
+    }
+
+    /* Individual Flip Card */
+    .flip-card {
+      position: relative;
+      width: clamp(68px, 16vw, 214px);
+      height: clamp(110px, 26vw, 314px);
+      perspective: 1300px;
+      border-radius: clamp(14px, 2vw, 26px);
+      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.04);
+      font-family: var(--clock-font);
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: clamp(62px, 16.2vw, 214px);
+      line-height: 1;
+      transition: border-radius 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .flip-card.sm {
+      width: clamp(46px, 8.2vw, 108px);
+      height: clamp(74px, 13.5vw, 164px);
+      font-size: clamp(38px, 8vw, 106px);
+      border-radius: clamp(10px, 1.4vw, 18px);
+      align-self: flex-end;
+      margin-bottom: clamp(4px, 1vw, 12px);
+    }
+
+    .flip-unit {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+    }
+
+    .half {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 50%;
+      overflow: hidden;
+      background: var(--card-top);
+      color: var(--text);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .half .digit {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 200%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.045em;
+    }
+
+    .half.top {
+      top: 0;
+      border-radius: clamp(14px, 2vw, 26px) clamp(14px, 2vw, 26px) 0 0;
+      background: linear-gradient(180deg, var(--card-top) 0%, var(--card-top-end) 100%);
+      border-bottom: 1px solid var(--card-divider);
+      transform-origin: bottom center;
+    }
+
+    .flip-card.sm .half.top {
+      border-radius: clamp(10px, 1.4vw, 18px) clamp(10px, 1.4vw, 18px) 0 0;
+    }
+
+    .half.top .digit { top: 0; }
+
+    .half.bottom {
+      bottom: 0;
+      border-radius: 0 0 clamp(14px, 2vw, 26px) clamp(14px, 2vw, 26px);
+      background: linear-gradient(180deg, var(--card-bottom-start) 0%, var(--card-bottom) 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.03);
+      transform-origin: top center;
+    }
+
+    .flip-card.sm .half.bottom {
+      border-radius: 0 0 clamp(10px, 1.4vw, 18px) clamp(10px, 1.4vw, 18px);
+    }
+
+    .half.bottom .digit { bottom: 0; }
+
+    /* Flip Style Variants */
+    body[data-style="glass"] .flip-card {
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    body[data-style="glass"] .half.top {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-bottom-color: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(10px);
+    }
+    body[data-style="glass"] .half.bottom {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.015) 0%, rgba(255, 255, 255, 0.055) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      border-top-color: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+    }
+
+    body[data-style="industrial"] .flip-card {
+      border-radius: 10px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+    body[data-style="industrial"] .half.top,
+    body[data-style="industrial"] .flip-card.sm .half.top {
+      border-radius: 10px 10px 0 0;
+    }
+    body[data-style="industrial"] .half.bottom,
+    body[data-style="industrial"] .flip-card.sm .half.bottom {
+      border-radius: 0 0 10px 10px;
+    }
+
+    /* Classic Braun/Twemco hinge pins */
+    body[data-style="classic"] .flip-card::before,
+    body[data-style="industrial"] .flip-card::before {
+      content: "";
+      position: absolute;
+      left: 5px;
+      right: 5px;
+      top: 50%;
+      height: 8px;
+      transform: translateY(-50%);
+      background:
+        radial-gradient(circle at 3px 50%, rgba(255,255,255,0.22) 2px, #050506 3px, transparent 4px),
+        radial-gradient(circle at calc(100% - 3px) 50%, rgba(255,255,255,0.22) 2px, #050506 3px, transparent 4px);
+      z-index: 12;
+      pointer-events: none;
+    }
+
+    .half.flip-top {
+      z-index: 4;
+      animation: flipDownTop 0.28s ease-in forwards;
+    }
+
+    .half.flip-bottom {
+      z-index: 5;
+      transform: rotateX(90deg);
+      animation: flipDownBottom 0.3s 0.26s ease-out forwards;
+    }
+
+    @keyframes flipDownTop {
+      0% { transform: rotateX(0deg); filter: brightness(1); }
+      100% { transform: rotateX(-90deg); filter: brightness(0.45); }
+    }
+
+    @keyframes flipDownBottom {
+      0% { transform: rotateX(90deg); filter: brightness(0.55); }
+      100% { transform: rotateX(0deg); filter: brightness(1); }
+    }
+
+    .flip-card::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 2px;
+      background: var(--card-divider);
+      transform: translateY(-50%);
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .ampm-badge {
+      position: absolute;
+      bottom: clamp(10px, 1.8vw, 18px);
+      left: clamp(12px, 1.8vw, 20px);
+      font-family: var(--font-sans);
+      font-size: clamp(11px, 1.4vw, 17px);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      z-index: 14;
+    }
+
+    /* Home bottom status strip */
+    .home-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      max-width: 960px;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 500;
+      backdrop-filter: blur(8px);
+    }
+
+    .status-chip svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .mini-music-chip {
+      cursor: pointer;
+      color: var(--text);
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .mini-music-chip:hover { background: var(--surface-2); }
+
+    /* Mini equalizer bars on home screen */
+    .mini-eq {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+      width: 12px;
+    }
+
+    .mini-eq i {
+      display: block;
+      width: 2.5px;
+      background: var(--ok);
+      border-radius: 2px;
+      height: 4px;
+      transition: height 0.2s ease;
+    }
+
+    .mini-eq.playing i:nth-child(1) { animation: eq1 0.75s ease-in-out infinite; }
+    .mini-eq.playing i:nth-child(2) { animation: eq2 0.65s ease-in-out infinite; }
+    .mini-eq.playing i:nth-child(3) { animation: eq3 0.85s ease-in-out infinite; }
+    .mini-eq.paused i { background: var(--text-muted); height: 3px; }
+
+    @keyframes eq1 { 0%,100% { height: 3px; } 50% { height: 11px; } }
+    @keyframes eq2 { 0%,100% { height: 10px; } 50% { height: 4px; } }
+    @keyframes eq3 { 0%,100% { height: 5px; } 50% { height: 12px; } }
+
+    /* ================= WIDGETS & SETTINGS SHARED ================= */
+    .page-header {
+      position: sticky;
+      top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 24px 14px;
+      background: linear-gradient(180deg, var(--bg) 74%, transparent 100%);
+      z-index: 20;
+      gap: 12px;
+    }
+
+    .page-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .page-title {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .page-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.1s ease;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:active { transform: scale(0.97); }
+    .icon-btn:hover { background: var(--surface-2); }
+
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ================= WIDGETS PAGE ================= */
+    .widgets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(305px, 1fr));
+      gap: 16px;
+      padding: 6px 24px 104px;
+      max-width: 1340px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: linear-gradient(180deg, var(--surface) 0%, rgba(10,10,13,0.92) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-wide { grid-column: span 2; }
+
+    @media (max-width: 820px) {
+      .card-wide { grid-column: span 1; }
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title svg {
+      width: 17px;
+      height: 17px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Music Player & Visualizer */
+    .music-now {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .album-art {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      background: radial-gradient(circle at 30% 30%, var(--surface-3), #0e0e12);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--accent);
+    }
+
+    .album-art.playing {
+      animation: softPulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes softPulse {
+      0%, 100% { box-shadow: 0 0 0 0 var(--accent-soft); }
+      50% { box-shadow: 0 0 24px 2px var(--accent-soft); }
+    }
+
+    .track-meta { min-width: 0; flex: 1; }
+    .track-title { font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .track-artist { font-size: 13px; color: var(--text-muted); margin-top: 3px; }
+
+    #visualizer-canvas {
+      width: 100%;
+      height: 54px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    .progress-wrap { display: flex; flex-direction: column; gap: 6px; }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--text);
+      border: 2px solid var(--bg);
+      cursor: pointer;
+    }
+
+    .progress-times {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .music-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .transport-btns { display: flex; align-items: center; gap: 10px; }
+
+    .ctrl-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.18s ease;
+    }
+
+    .ctrl-btn:active { transform: scale(0.94); }
+
+    .ctrl-btn.primary {
+      width: 54px;
+      height: 54px;
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .ctrl-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .ctrl-btn.primary svg { fill: currentColor; stroke: none; width: 22px; height: 22px; }
+
+    .vol-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 120px;
+      flex: 1;
+      max-width: 190px;
+      color: var(--text-muted);
+    }
+
+    .track-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .pill-btn {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .pill-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .music-note {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    /* Weather Widget */
+    .weather-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .weather-temp {
+      font-size: 46px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .weather-cond { font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+    .weather-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .metric-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px;
+      text-align: center;
+    }
+
+    .metric-val { font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .metric-lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    /* World Clock */
+    .world-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .world-tile {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .world-city { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+    .world-time { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 3px; }
+    .world-day { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Readouts & Controls */
+    .big-readout {
+      font-size: 44px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      padding: 6px 0;
+    }
+
+    .pomo-bar-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+
+    .pomo-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent);
+      transition: width 0.6s linear;
+    }
+
+    .btn-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+
+    .action-btn {
+      padding: 9px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.1s ease;
+    }
+
+    .action-btn:active { transform: scale(0.97); }
+    .action-btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+    .inline-form { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .text-input {
+      flex: 1;
+      min-width: 110px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      padding: 9px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .text-input:focus { border-color: var(--border-strong); }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 185px;
+      overflow-y: auto;
+    }
+
+    .list-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .list-row.done .row-text { text-decoration: line-through; color: var(--text-muted); }
+    .row-text { flex: 1; cursor: pointer; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .row-del { background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 17px; line-height: 1; padding: 2px 6px; }
+
+    .lap-list {
+      max-height: 110px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lap-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+    }
+
+    .countdown-num {
+      font-size: 42px;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .countdown-sub {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* ================= SETTINGS PAGE ================= */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(315px, 1fr));
+      gap: 16px;
+      padding: 6px 24px 104px;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .setting-row:last-child { border-bottom: none; }
+    .setting-label { font-size: 14px; font-weight: 500; }
+    .setting-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch input { opacity: 0; width: 0; height: 0; }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      transition: 0.2s ease;
+      cursor: pointer;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: 0.2s ease;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(20px);
+      background: var(--text);
+    }
+
+    .theme-swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .swatch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .swatch-btn.active { border-color: var(--accent); background: var(--accent-soft); }
+    .swatch-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.22); }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active { background: var(--text); color: var(--bg); }
+
+    /* Alarm Ringing In-page Modal */
+    .alarm-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(18px);
+      z-index: 980;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .alarm-modal.open { display: flex; }
+
+    .alarm-modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 28px;
+      padding: 34px 28px;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.85);
+    }
+
+    .alarm-modal-time { font-size: 52px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .alarm-modal-label { font-size: 17px; color: var(--text-muted); }
+
+    /* Portrait adjustments */
+    @media (max-width: 720px) {
+      .flip-clock-wrap { gap: 8px; }
+      .flip-card {
+        width: clamp(58px, 19vw, 112px);
+        height: clamp(92px, 30vw, 174px);
+        font-size: clamp(50px, 18vw, 108px);
+      }
+      .flip-card.sm { display: none; }
+      .home-swipe-side span { display: none; }
+      .widgets-grid, .settings-grid { padding: 6px 14px 102px; }
+      .world-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (orientation: landscape) and (max-height: 540px) {
+      #page-home { padding: 28px 20px 62px; }
+      .flip-card {
+        width: clamp(80px, 18vw, 165px);
+        height: clamp(120px, 44vh, 240px);
+        font-size: clamp(72px, 36vh, 175px);
+      }
+    }
+  </style>
+</head>
+<body data-theme="oled" data-view="home" data-style="classic" data-font="sans" data-aura="on">
+  <div class="ambient-aura"></div>
+  <div id="dim-overlay"></div>
+  <div id="toast"></div>
+
+  <!-- Alarm Ringing Modal -->
+  <div class="alarm-modal" id="alarm-modal" role="dialog" aria-modal="true">
+    <div class="alarm-modal-card">
+      <div class="badge" style="align-self:center; color:var(--accent); border-color:var(--accent);">Alarm Çalıyor</div>
+      <div class="alarm-modal-time" id="alarm-modal-time">07:30</div>
+      <div class="alarm-modal-label" id="alarm-modal-label">Günaydın!</div>
+      <div class="btn-row">
+        <button class="action-btn" id="btn-alarm-snooze" type="button">Ertele (5 dk)</button>
+        <button class="action-btn primary" id="btn-alarm-dismiss" type="button">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="viewport" id="viewport">
+    <!-- ==================== PAGE 1: HOME (FLIP CLOCK) ==================== -->
+    <section class="page" id="page-home" aria-label="Ana Sayfa Saat">
+      <button class="top-grab-hint" id="btn-open-settings-top" type="button" title="Ayarlar için aşağı kaydırın">
+        <span class="grab-bar"></span>
+        <span>Ayarlar için aşağı kaydır</span>
+      </button>
+
+      <button class="home-swipe-side" id="btn-open-widgets-side" type="button" title="Widget'lar için sağa kaydırın">
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        <span>Widget</span>
+      </button>
+
+      <div class="shift-stage" id="shift-stage">
+        <div class="clock-info-top" id="clock-info-top">
+          <span id="info-weekday">CUMA</span>
+          <span class="info-dot"></span>
+          <span id="info-date">1 OCAK 2027</span>
+          <span class="info-dot" id="battery-sep" style="display:none;"></span>
+          <span id="info-battery" style="display:none;">--%</span>
+          <button class="home-weather-pill" id="home-weather-pill" type="button" title="Hava durumu widget'ını aç" style="display:none;">
+            <span id="home-weather-text">İzmit • --°</span>
+          </button>
+        </div>
+
+        <div class="flip-clock-wrap" id="flip-clock-wrap">
+          <div class="flip-group">
+            <div class="flip-card" id="card-h1"><span class="ampm-badge" id="ampm-badge" style="display:none;">AM</span></div>
+            <div class="flip-card" id="card-h2"></div>
+          </div>
+
+          <div class="flip-colon" id="colon-hm">
+            <span></span><span></span>
+          </div>
+
+          <div class="flip-group">
+            <div class="flip-card" id="card-m1"></div>
+            <div class="flip-card" id="card-m2"></div>
+          </div>
+
+          <div class="flip-colon" id="colon-ms" style="display:none;">
+            <span></span><span></span>
+          </div>
+
+          <div class="flip-group" id="group-sec" style="display:none;">
+            <div class="flip-card sm" id="card-s1"></div>
+            <div class="flip-card sm" id="card-s2"></div>
+          </div>
+        </div>
+
+        <div class="home-status-bar" id="home-status-bar">
+          <button class="status-chip mini-music-chip" id="home-music-toggle" type="button">
+            <span class="mini-eq paused" id="home-music-eq"><i></i><i></i><i></i></span>
+            <span id="home-music-label">Müzik: Kapalı</span>
+          </button>
+
+          <div class="status-chip" id="home-shift-status">
+            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            <span id="shift-countdown-text">Yanma Koruma: 5:00</span>
+          </div>
+
+          <div class="status-chip" id="home-alarm-chip" style="display:none; cursor:pointer;">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2 2"></path><path d="M5 3 2 6"></path><path d="m22 6-3-3"></path></svg>
+            <span id="home-alarm-text">--:--</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: WIDGETS ==================== -->
+    <section class="page" id="page-widgets" aria-label="Widget Bölümü">
+      <div class="page-header">
+        <div class="page-title-wrap">
+          <button class="icon-btn" id="btn-widgets-back" type="button">
+            <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            <span>Saat</span>
+          </button>
+          <div>
+            <div class="page-title">Widget Bölümü</div>
+            <div class="page-sub">Müzik, hava durumu, alarm, dünya saatleri ve araçlar</div>
+          </div>
+        </div>
+        <button class="icon-btn" id="btn-widgets-to-settings" type="button">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          <span>Ayarlar</span>
+        </button>
+      </div>
+
+      <div class="widgets-grid">
+        <!-- Music Widget with Visualizer -->
+        <div class="card card-wide">
+          <div class="card-head">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+              Müzik Kontrolü ve Ses Görselleştirici
+            </div>
+            <label class="pill-btn" style="cursor:pointer;">
+              Kendi Müziğini Seç
+              <input type="file" id="audio-file-input" accept="audio/*" multiple style="display:none;" />
+            </label>
+          </div>
+
+          <div class="music-now">
+            <div class="album-art" id="album-art">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+            </div>
+            <div class="track-meta">
+              <div class="track-title" id="track-title">Yağmur Sesi</div>
+              <div class="track-artist" id="track-artist">Yerleşik Ambient • Çevrimdışı Hazır</div>
+            </div>
+            <span class="badge" id="music-status-badge">Duraklatıldı</span>
+          </div>
+
+          <canvas id="visualizer-canvas" width="600" height="54"></canvas>
+
+          <div class="progress-wrap">
+            <input type="range" id="music-progress" min="0" max="100" value="0" aria-label="Parça ilerlemesi" />
+            <div class="progress-times">
+              <span id="music-cur-time">00:00</span>
+              <span id="music-dur-time">Sürekli</span>
+            </div>
+          </div>
+
+          <div class="music-controls">
+            <div class="transport-btns">
+              <button class="ctrl-btn" id="btn-prev-track" type="button" title="Önceki parça">
+                <svg viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20"></polygon><line x1="5" y1="19" x2="5" y2="5"></line></svg>
+              </button>
+              <button class="ctrl-btn primary" id="btn-play-pause" type="button" title="Oynat / Duraklat">
+                <svg id="play-icon" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+              </button>
+              <button class="ctrl-btn" id="btn-next-track" type="button" title="Sonraki parça">
+                <svg viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+              </button>
+            </div>
+
+            <div class="vol-wrap">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+              <input type="range" id="music-volume" min="0" max="100" value="45" aria-label="Ses seviyesi" />
+            </div>
+          </div>
+
+          <div class="track-pills" id="track-pills"></div>
+
+          <div class="music-note">
+            <strong>APK Geçiş Notu:</strong> Bu sürüm yerleşik ortam seslerini ve seçtiğin MP3/ses dosyalarını tam görselleştirici + Media Session desteğiyle kontrol eder. En son Capacitor/Android Studio ile <strong>.apk</strong>'ya çevirdiğimizde Spotify ve YouTube Music'e doğrudan bağlanan sistem katmanını ekleyeceğiz.
+          </div>
+        </div>
+
+        <!-- Weather Widget (Open-Meteo live) -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>
+              Canlı Hava Durumu
+            </div>
+            <button class="pill-btn" id="btn-weather-refresh" type="button">Yenile</button>
+          </div>
+
+          <div class="weather-main">
+            <div>
+              <div class="weather-temp" id="weather-temp">--°</div>
+              <div class="weather-cond" id="weather-cond">Bağlanıyor...</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:16px; font-weight:700;" id="weather-city-name">İzmit</div>
+              <div style="font-size:12px; color:var(--text-muted);" id="weather-updated">Open-Meteo</div>
+            </div>
+          </div>
+
+          <div class="weather-metrics">
+            <div class="metric-box">
+              <div class="metric-val" id="weather-feels">--°</div>
+              <div class="metric-lbl">Hissedilen</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val" id="weather-hum">--%</div>
+              <div class="metric-lbl">Nem</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val" id="weather-wind">--</div>
+              <div class="metric-lbl">Rüzgar</div>
+            </div>
+          </div>
+
+          <form class="inline-form" id="weather-city-form">
+            <input class="text-input" id="weather-city-input" type="text" placeholder="Şehir ara (ör. İstanbul)" />
+            <button class="action-btn" type="submit">Ara</button>
+          </form>
+        </div>
+
+        <!-- Multi Alarm Widget -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2 2"></path><path d="M5 3 2 6"></path><path d="m22 6-3-3"></path></svg>
+              Alarmlar
+            </div>
+            <span class="badge" id="alarm-count">0 aktif</span>
+          </div>
+
+          <form class="inline-form" id="alarm-form">
+            <input class="text-input" id="alarm-time-input" type="time" value="07:30" style="max-width:115px;" required />
+            <input class="text-input" id="alarm-label-input" type="text" placeholder="Etiket (ör. Sabah)" />
+            <button class="action-btn primary" type="submit">Ekle</button>
+          </form>
+
+          <div class="item-list" id="alarm-list"></div>
+        </div>
+
+        <!-- World Clocks Widget -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M2 12h20"></path><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+              Dünya Saatleri
+            </div>
+            <span class="badge">Canlı</span>
+          </div>
+          <div class="world-grid" id="world-clock-grid"></div>
+        </div>
+
+        <!-- Pomodoro Widget -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+              Odak Zamanlayıcı
+            </div>
+            <div class="seg-group">
+              <button class="seg-btn active" data-pomo="25" type="button">25 dk</button>
+              <button class="seg-btn" data-pomo="50" type="button">50 dk</button>
+              <button class="seg-btn" data-pomo="5" type="button">5 dk</button>
+            </div>
+          </div>
+          <div class="big-readout" id="pomo-display">25:00</div>
+          <div class="pomo-bar-track"><div class="pomo-bar-fill" id="pomo-bar-fill"></div></div>
+          <div class="btn-row">
+            <button class="action-btn primary" id="btn-pomo-start" type="button">Başlat</button>
+            <button class="action-btn" id="btn-pomo-reset" type="button">Sıfırla</button>
+          </div>
+        </div>
+
+        <!-- Stopwatch Widget with Laps -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2 2"></path><path d="M9 2h6"></path></svg>
+              Kronometre
+            </div>
+            <span class="badge" id="sw-badge">Hazır</span>
+          </div>
+          <div class="big-readout" id="sw-display">00:00.0</div>
+          <div class="btn-row">
+            <button class="action-btn primary" id="btn-sw-start" type="button">Başlat</button>
+            <button class="action-btn" id="btn-sw-lap" type="button">Tur</button>
+            <button class="action-btn" id="btn-sw-reset" type="button">Sıfırla</button>
+          </div>
+          <div class="lap-list" id="sw-laps"></div>
+        </div>
+
+        <!-- Event Countdown Widget -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+              Gün Geri Sayımı
+            </div>
+          </div>
+          <div class="countdown-num" id="countdown-days">--</div>
+          <div class="countdown-sub" id="countdown-label">Etkinlik seçilmedi</div>
+          <form class="inline-form" id="countdown-form">
+            <input class="text-input" id="countdown-title-input" type="text" placeholder="Başlık (ör. Tatil)" />
+            <input class="text-input" id="countdown-date-input" type="date" style="max-width:145px;" />
+            <button class="action-btn" type="submit">Kaydet</button>
+          </form>
+        </div>
+
+        <!-- Quick Brightness & Screen Control Widget -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line></svg>
+              Ekran Hızlı Kontrol
+            </div>
+            <span class="badge" id="widget-bright-label">100%</span>
+          </div>
+          <input type="range" id="widget-bright-slider" min="15" max="100" value="100" aria-label="Yazılım parlaklığı" />
+          <div class="btn-row">
+            <button class="action-btn" id="btn-widget-jiggle" type="button">Yanma Önleme Testi</button>
+            <button class="action-btn" id="btn-widget-fullscreen" type="button">Tam Ekran</button>
+          </div>
+        </div>
+
+        <!-- Quick Tasks Widget -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+              Hızlı Notlar
+            </div>
+            <span class="badge" id="task-count">0 not</span>
+          </div>
+          <form class="inline-form" id="task-form">
+            <input class="text-input" id="task-input" type="text" placeholder="Kısa bir not veya görev ekle..." />
+            <button class="action-btn primary" type="submit">Ekle</button>
+          </form>
+          <div class="item-list" id="task-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: SETTINGS ==================== -->
+    <section class="page" id="page-settings" aria-label="Ayarlar">
+      <div class="page-header">
+        <div class="page-title-wrap">
+          <div>
+            <div class="page-title">Ayarlar</div>
+            <div class="page-sub">Samsung Galaxy Tab A8 • Modern Flip Clock v2</div>
+          </div>
+        </div>
+        <button class="icon-btn" id="btn-settings-close" type="button">
+          <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"></polyline></svg>
+          <span>Saate Dön</span>
+        </button>
+      </div>
+
+      <div class="settings-grid">
+        <!-- Appearance -->
+        <div class="card">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a10 10 0 0 0 0 20V2z"></path></svg>
+            Görünüm, Stil ve Tema
+          </div>
+
+          <div class="setting-row" style="flex-direction:column; align-items:flex-start;">
+            <div class="setting-label">Renk Teması</div>
+            <div class="theme-swatches" id="theme-swatches">
+              <button class="swatch-btn active" data-set-theme="oled" type="button"><span class="swatch-dot" style="background:#000;"></span>Saf Siyah</button>
+              <button class="swatch-btn" data-set-theme="charcoal" type="button"><span class="swatch-dot" style="background:#1c1c21;"></span>Kömür</button>
+              <button class="swatch-btn" data-set-theme="amber" type="button"><span class="swatch-dot" style="background:#ffb347;"></span>Kehribar</button>
+              <button class="swatch-btn" data-set-theme="night-red" type="button"><span class="swatch-dot" style="background:#ff5959;"></span>Gece Kırmızı</button>
+              <button class="swatch-btn" data-set-theme="ice" type="button"><span class="swatch-dot" style="background:#6ec1ff;"></span>Buz Mavisi</button>
+              <button class="swatch-btn" data-set-theme="emerald" type="button"><span class="swatch-dot" style="background:#46d18a;"></span>Zümrüt</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Kart Stili</div>
+              <div class="setting-desc">Mekanik pimli, cam veya endüstriyel</div>
+            </div>
+            <div class="seg-group" id="style-group">
+              <button class="seg-btn active" data-style="classic" type="button">Klasik</button>
+              <button class="seg-btn" data-style="glass" type="button">Cam</button>
+              <button class="seg-btn" data-style="industrial" type="button">Keskin</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Yazı Tipi</div>
+              <div class="setting-desc">Saat rakam karakter ailesi</div>
+            </div>
+            <div class="seg-group" id="font-group">
+              <button class="seg-btn active" data-font="sans" type="button">Modern</button>
+              <button class="seg-btn" data-font="mono" type="button">Mono</button>
+              <button class="seg-btn" data-font="serif" type="button">Serif</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Ortam Işıması (Aura)</div>
+              <div class="setting-desc">Saatin arkasında hafif nefes alan glow</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="opt-aura" checked /><span class="slider"></span></label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Yazılım Parlaklığı</div>
+              <div class="setting-desc">Gece başucu kullanımı için ekranı karartır</div>
+            </div>
+            <span class="badge" id="settings-bright-label">100%</span>
+          </div>
+          <input type="range" id="settings-bright-slider" min="15" max="100" value="100" />
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Saat Boyutu</div>
+              <div class="setting-desc">Tab A8 yatay/dikey ekranına göre ayarla</div>
+            </div>
+            <div class="seg-group" id="scale-group">
+              <button class="seg-btn" data-scale="0.82" type="button">Küçük</button>
+              <button class="seg-btn active" data-scale="1" type="button">Normal</button>
+              <button class="seg-btn" data-scale="1.12" type="button">Geniş</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Clock options -->
+        <div class="card">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><line x1="3" y1="12" x2="21" y2="12"></line></svg>
+            Saat Seçenekleri
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">24 Saat Formatı</div>
+              <div class="setting-desc">Kapalıysa AM/PM (12 saat) gösterilir</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="opt-24h" checked /><span class="slider"></span></label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Saniyeleri Göster</div>
+              <div class="setting-desc">Geniş ekranda saniye kartlarını açar</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="opt-seconds" /><span class="slider"></span></label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Tarih ve Pil Bilgisi</div>
+              <div class="setting-desc">Saatin üstünde gün, tarih ve pil yüzdesi</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="opt-info" checked /><span class="slider"></span></label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Ana Ekranda Hava Durumu</div>
+              <div class="setting-desc">Saat üstünde anlık derece rozeti</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="opt-home-weather" checked /><span class="slider"></span></label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Mekanik Flip Sesi</div>
+              <div class="setting-desc">Dakika değişiminde yumuşak tık sesi</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="opt-sound" /><span class="slider"></span></label>
+          </div>
+        </div>
+
+        <!-- Smart Night Mode -->
+        <div class="card">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            Akıllı Gece Modu
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Otomatik Gece Kısma</div>
+              <div class="setting-desc">Belirtilen saatlerde ekranı kısar ve kırmızı/kehribara geçer</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="opt-auto-night" /><span class="slider"></span></label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label">Başlangıç / Bitiş</div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input class="text-input" id="opt-night-start" type="time" value="23:00" style="width:98px; flex:none;" />
+              <span style="color:var(--text-muted);">–</span>
+              <input class="text-input" id="opt-night-end" type="time" value="07:00" style="width:98px; flex:none;" />
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label">Gece Teması</div>
+            <div class="seg-group" id="night-theme-group">
+              <button class="seg-btn active" data-night-theme="night-red" type="button">Kırmızı</button>
+              <button class="seg-btn" data-night-theme="amber" type="button">Kehribar</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Burn-in Protection & System -->
+        <div class="card">
+          <div class="card-title">
+            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            Yanma Önleme ve Tab A8
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Otomatik Titretme / Kaydırma</div>
+              <div class="setting-desc">Sabit rakamların gölge bırakmasını önler</div>
+            </div>
+            <div class="seg-group" id="shift-interval-group">
+              <button class="seg-btn" data-shift="0" type="button">Kapalı</button>
+              <button class="seg-btn active" data-shift="5" type="button">5 dk</button>
+              <button class="seg-btn" data-shift="7" type="button">7 dk</button>
+              <button class="seg-btn" data-shift="10" type="button">10 dk</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Hemen Test Et</div>
+              <div class="setting-desc">Rakamları şimdi hafifçe kaydırıp titretir</div>
+            </div>
+            <button class="action-btn" id="btn-settings-jiggle" type="button">Titret</button>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Ekranı Açık Tut (Wake Lock)</div>
+              <div class="setting-desc">Masa saati olarak kullanırken uyumasın</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="opt-wakelock" checked /><span class="slider"></span></label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Tam Ekran Modu</div>
+              <div class="setting-desc">Adres çubuğunu gizler</div>
+            </div>
+            <button class="action-btn" id="btn-settings-fullscreen" type="button">Aç / Kapat</button>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Ayarları Sıfırla</div>
+              <div class="setting-desc">Tüm tercihleri varsayılana döndürür</div>
+            </div>
+            <button class="action-btn" id="btn-reset-all" type="button" style="color:var(--danger);">Sıfırla</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom floating nav -->
+    <nav class="bottom-nav" aria-label="Sayfa geçişleri">
+      <button class="nav-btn active" data-go="home" type="button">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+        Saat
+      </button>
+      <button class="nav-btn" data-go="widgets" type="button">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+        Widget'lar
+      </button>
+      <button class="nav-btn" data-go="settings" type="button">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg>
+        Ayarlar
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'tab_a8_flip_clock_v2';
+      const TASKS_KEY = 'tab_a8_flip_clock_tasks_v1';
+      const ALARMS_KEY = 'tab_a8_flip_clock_alarms_v1';
+      const WEATHER_KEY = 'tab_a8_flip_clock_weather_loc_v1';
+      const COUNTDOWN_KEY = 'tab_a8_flip_clock_countdown_v1';
+
+      const DEFAULT_SETTINGS = {
+        theme: 'oled',
+        clockStyle: 'classic',
+        clockFont: 'sans',
+        aura: true,
+        is24h: true,
+        showSeconds: false,
+        showInfo: true,
+        showHomeWeather: true,
+        soundEnabled: false,
+        shiftIntervalMin: 5,
+        brightness: 100,
+        clockScale: 1,
+        wakeLock: true,
+        autoNight: false,
+        nightStart: '23:00',
+        nightEnd: '07:00',
+        nightTheme: 'night-red'
+      };
+
+      let settings = loadJSON(STORAGE_KEY, DEFAULT_SETTINGS, true);
+      let currentView = 'home';
+      let lastDigits = { h1: '', h2: '', m1: '', m2: '', s1: '', s2: '' };
+      let wakeLockSentinel = null;
+      let shiftTimer = null;
+      let nextShiftAt = null;
+      let toastTimer = null;
+      let audioCtx = null;
+
+      function loadJSON(key, fallback, mergeObj = false) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return mergeObj ? { ...fallback, ...parsed } : parsed;
+          }
+        } catch (e) {}
+        return mergeObj ? { ...fallback } : fallback;
+      }
+
+      function saveJSON(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+      }
+
+      function getAudioCtx() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+      }
+
+      // ================= VIEW NAVIGATION & SWIPE =================
+      function setView(view) {
+        currentView = view;
+        document.body.dataset.view = view;
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.go === view);
+        });
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => setView(btn.dataset.go));
+      });
+
+      document.getElementById('btn-open-widgets-side').addEventListener('click', () => setView('widgets'));
+      document.getElementById('btn-widgets-back').addEventListener('click', () => setView('home'));
+      document.getElementById('btn-widgets-to-settings').addEventListener('click', () => setView('settings'));
+      document.getElementById('btn-open-settings-top').addEventListener('click', () => setView('settings'));
+      document.getElementById('btn-settings-close').addEventListener('click', () => setView('home'));
+      document.getElementById('home-weather-pill').addEventListener('click', () => setView('widgets'));
+      document.getElementById('home-alarm-chip').addEventListener('click', () => setView('widgets'));
+
+      let touchStartX = 0, touchStartY = 0, touchActive = false;
+      const viewport = document.getElementById('viewport');
+
+      viewport.addEventListener('touchstart', (e) => {
+        if (e.target.closest('input[type="range"]')) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchActive = true;
+      }, { passive: true });
+
+      viewport.addEventListener('touchend', (e) => {
+        if (!touchActive) return;
+        touchActive = false;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        const absX = Math.abs(dx);
+        const absY = Math.abs(dy);
+        if (absX < 55 && absY < 55) return;
+
+        if (currentView === 'home') {
+          if (absX > absY) setView('widgets');
+          else if (dy > 55) setView('settings');
+        } else if (currentView === 'widgets') {
+          if (absX > absY && absX > 65) setView('home');
+        } else if (currentView === 'settings') {
+          const sPage = document.getElementById('page-settings');
+          if (dy < -65 && sPage.scrollTop <= 5) setView('home');
+        }
+      }, { passive: true });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT') return;
+        if (e.key === 'ArrowRight') setView(currentView === 'home' ? 'widgets' : 'home');
+        if (e.key === 'ArrowLeft') setView('home');
+        if (e.key === 'ArrowDown' && currentView === 'home') setView('settings');
+        if (e.key === 'ArrowUp' && currentView === 'settings') setView('home');
+        if (e.key === 'Escape') setView('home');
+      });
+
+      // ================= SMART NIGHT MODE CHECK =================
+      function isNightTimeNow() {
+        if (!settings.autoNight) return false;
+        const now = new Date();
+        const cur = now.getHours() * 60 + now.getMinutes();
+        const [sh, sm] = (settings.nightStart || '23:00').split(':').map(Number);
+        const [eh, em] = (settings.nightEnd || '07:00').split(':').map(Number);
+        const start = sh * 60 + sm;
+        const end = eh * 60 + em;
+        if (start <= end) return cur >= start && cur < end;
+        return cur >= start || cur < end;
+      }
+
+      function applyEffectiveAppearance() {
+        const night = isNightTimeNow();
+        document.body.dataset.theme = night ? settings.nightTheme : settings.theme;
+        const effectiveBright = night ? Math.min(settings.brightness, 42) : settings.brightness;
+        const dim = (100 - effectiveBright) / 100 * 0.85;
+        document.documentElement.style.setProperty('--dim-opacity', dim.toFixed(2));
+      }
+
+      // ================= FLIP CLOCK ENGINE =================
+      function initFlipCard(cardEl, val) {
+        cardEl.querySelectorAll('.flip-unit').forEach(n => n.remove());
+        const unit = document.createElement('div');
+        unit.className = 'flip-unit';
+        unit.innerHTML = `
+          <div class="half top"><div class="digit">${val}</div></div>
+          <div class="half bottom"><div class="digit">${val}</div></div>
+        `;
+        cardEl.appendChild(unit);
+      }
+
+      function flipTo(cardId, key, newVal) {
+        const card = document.getElementById(cardId);
+        if (!card) return;
+        const oldVal = lastDigits[key];
+        if (oldVal === newVal) return;
+
+        lastDigits[key] = newVal;
+        if (oldVal === '') {
+          initFlipCard(card, newVal);
+          return;
+        }
+
+        card.querySelectorAll('.flip-unit').forEach(n => n.remove());
+        const unit = document.createElement('div');
+        unit.className = 'flip-unit';
+        unit.innerHTML = `
+          <div class="half top"><div class="digit">${newVal}</div></div>
+          <div class="half bottom"><div class="digit">${oldVal}</div></div>
+          <div class="half top flip-top"><div class="digit">${oldVal}</div></div>
+          <div class="half bottom flip-bottom"><div class="digit">${newVal}</div></div>
+        `;
+        card.appendChild(unit);
+
+        if (settings.soundEnabled && (key === 'm2' || key === 'h2')) {
+          playFlipClick();
+        }
+
+        setTimeout(() => {
+          if (lastDigits[key] === newVal) initFlipCard(card, newVal);
+        }, 610);
+      }
+
+      function playFlipClick() {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        try {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(195, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(52, ctx.currentTime + 0.045);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.055);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.06);
+        } catch (e) {}
+      }
+
+      const WEEKDAYS_TR = ['PAZAR', 'PAZARTESİ', 'SALI', 'ÇARŞAMBA', 'PERŞEMBE', 'CUMA', 'CUMARTESİ'];
+      const MONTHS_TR = ['OCAK', 'ŞUBAT', 'MART', 'NİSAN', 'MAYIS', 'HAZİRAN', 'TEMMUZ', 'AĞUSTOS', 'EYLÜL', 'EKİM', 'KASIM', 'ARALIK'];
+
+      function updateClock() {
+        const now = new Date();
+        let h = now.getHours();
+        const m = now.getMinutes();
+        const s = now.getSeconds();
+
+        const ampmBadge = document.getElementById('ampm-badge');
+        if (!settings.is24h) {
+          ampmBadge.textContent = h >= 12 ? 'PM' : 'AM';
+          h = h % 12 || 12;
+          ampmBadge.style.display = 'block';
+        } else {
+          ampmBadge.style.display = 'none';
+        }
+
+        const hs = String(h).padStart(2, '0');
+        const ms = String(m).padStart(2, '0');
+        const ss = String(s).padStart(2, '0');
+
+        flipTo('card-h1', 'h1', hs[0]);
+        flipTo('card-h2', 'h2', hs[1]);
+        flipTo('card-m1', 'm1', ms[0]);
+        flipTo('card-m2', 'm2', ms[1]);
+
+        if (settings.showSeconds) {
+          flipTo('card-s1', 's1', ss[0]);
+          flipTo('card-s2', 's2', ss[1]);
+        }
+
+        document.getElementById('colon-hm').classList.toggle('dim', s % 2 === 1);
+        document.getElementById('info-weekday').textContent = WEEKDAYS_TR[now.getDay()];
+        document.getElementById('info-date').textContent = `${now.getDate()} ${MONTHS_TR[now.getMonth()]} ${now.getFullYear()}`;
+
+        updateShiftCountdown();
+        updateWorldClocks();
+        checkAlarms(now);
+        if (s === 0) applyEffectiveAppearance();
+      }
+
+      // ================= WORLD CLOCKS =================
+      const WORLD_CITIES = [
+        { name: 'İstanbul', tz: 'Europe/Istanbul' },
+        { name: 'Londra', tz: 'Europe/London' },
+        { name: 'New York', tz: 'America/New_York' },
+        { name: 'Tokyo', tz: 'Asia/Tokyo' }
+      ];
+
+      function updateWorldClocks() {
+        const grid = document.getElementById('world-clock-grid');
+        if (!grid) return;
+        const now = new Date();
+        grid.innerHTML = '';
+        WORLD_CITIES.forEach(c => {
+          const timeStr = new Intl.DateTimeFormat('tr-TR', { timeZone: c.tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(now);
+          const dayStr = new Intl.DateTimeFormat('tr-TR', { timeZone: c.tz, weekday: 'short', day: 'numeric', month: 'short' }).format(now);
+          const tile = document.createElement('div');
+          tile.className = 'world-tile';
+          tile.innerHTML = `<div class="world-city">${c.name}</div><div class="world-time">${timeStr}</div><div class="world-day">${dayStr}</div>`;
+          grid.appendChild(tile);
+        });
+      }
+
+      // ================= WEATHER (Open-Meteo public CORS API) =================
+      let weatherLoc = loadJSON(WEATHER_KEY, { name: 'İzmit', lat: 40.7669, lon: 29.9169 });
+      const WMO_MAP = {
+        0: 'Açık', 1: 'Az Bulutlu', 2: 'Parçalı Bulutlu', 3: 'Kapalı',
+        45: 'Sisli', 48: 'Kırağılı Sis', 51: 'Hafif Çisenti', 53: 'Çisenti',
+        61: 'Hafif Yağmurlu', 63: 'Yağmurlu', 65: 'Kuvvetli Yağmurlu',
+        71: 'Hafif Karlı', 73: 'Karlı', 75: 'Yoğun Karlı',
+        80: 'Sağanak', 95: 'Fırtına'
+      };
+
+      async function fetchWeather() {
+        const condEl = document.getElementById('weather-cond');
+        document.getElementById('weather-city-name').textContent = weatherLoc.name;
+        try {
+          const url = `https://api.open-meteo.com/v1/forecast?latitude=${weatherLoc.lat}&longitude=${weatherLoc.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=auto`;
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('API hatası');
+          const data = await res.json();
+          const cur = data.current;
+          const temp = Math.round(cur.temperature_2m);
+          const feels = Math.round(cur.apparent_temperature);
+          const cond = WMO_MAP[cur.weather_code] || 'Değişken';
+
+          document.getElementById('weather-temp').textContent = `${temp}°`;
+          condEl.textContent = cond;
+          document.getElementById('weather-feels').textContent = `${feels}°`;
+          document.getElementById('weather-hum').textContent = `${cur.relative_humidity_2m}%`;
+          document.getElementById('weather-wind').textContent = `${Math.round(cur.wind_speed_10m)} km/s`;
+          document.getElementById('weather-updated').textContent = 'Güncellendi';
+
+          document.getElementById('home-weather-text').textContent = `${weatherLoc.name} • ${temp}°`;
+          document.getElementById('home-weather-pill').style.display = settings.showHomeWeather ? 'inline-flex' : 'none';
+        } catch (e) {
+          condEl.textContent = 'Çevrimdışı / Alınamadı';
+          document.getElementById('weather-updated').textContent = 'Tekrar dene';
+        }
+      }
+
+      document.getElementById('btn-weather-refresh').addEventListener('click', () => {
+        fetchWeather();
+        showToast('Hava durumu yenileniyor...');
+      });
+
+      document.getElementById('weather-city-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const q = document.getElementById('weather-city-input').value.trim();
+        if (!q) return;
+        try {
+          const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=tr`);
+          const data = await res.json();
+          if (data.results && data.results.length) {
+            const r = data.results[0];
+            weatherLoc = { name: r.name, lat: r.latitude, lon: r.longitude };
+            saveJSON(WEATHER_KEY, weatherLoc);
+            document.getElementById('weather-city-input').value = '';
+            fetchWeather();
+            showToast(`Şehir güncellendi: ${r.name}`);
+          } else {
+            showToast('Şehir bulunamadı');
+          }
+        } catch (err) {
+          showToast('Bağlantı kurulamadı');
+        }
+      });
+
+      // ================= ALARMS =================
+      let alarms = loadJSON(ALARMS_KEY, []);
+      let lastAlarmMinuteKey = '';
+      let alarmChimeInterval = null;
+      let ringingAlarm = null;
+
+      function playAlarmChime() {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          try {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            const t = ctx.currentTime + i * 0.18;
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.exponentialRampToValueAtTime(0.14, t + 0.04);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+            osc.connect(g);
+            g.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.48);
+          } catch (e) {}
+        });
+      }
+
+      function openAlarmModal(alarm) {
+        ringingAlarm = alarm;
+        document.getElementById('alarm-modal-time').textContent = alarm.time;
+        document.getElementById('alarm-modal-label').textContent = alarm.label || 'Alarm';
+        document.getElementById('alarm-modal').classList.add('open');
+        playAlarmChime();
+        clearInterval(alarmChimeInterval);
+        alarmChimeInterval = setInterval(playAlarmChime, 2000);
+      }
+
+      function closeAlarmModal() {
+        document.getElementById('alarm-modal').classList.remove('open');
+        clearInterval(alarmChimeInterval);
+        alarmChimeInterval = null;
+        ringingAlarm = null;
+      }
+
+      document.getElementById('btn-alarm-dismiss').addEventListener('click', closeAlarmModal);
+      document.getElementById('btn-alarm-snooze').addEventListener('click', () => {
+        if (ringingAlarm) {
+          const d = new Date(Date.now() + 5 * 60 * 1000);
+          const t = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+          alarms.push({ id: 'snooze-' + Date.now(), time: t, label: (ringingAlarm.label || 'Alarm') + ' (Erteleme)', enabled: true });
+          saveJSON(ALARMS_KEY, alarms);
+          renderAlarms();
+          showToast(`5 dakika ertelendi (${t})`);
+        }
+        closeAlarmModal();
+      });
+
+      function checkAlarms(now) {
+        const key = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}-${now.getHours()}:${now.getMinutes()}`;
+        if (key === lastAlarmMinuteKey) return;
+        const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const hit = alarms.find(a => a.enabled && a.time === hhmm);
+        if (hit) {
+          lastAlarmMinuteKey = key;
+          openAlarmModal(hit);
+        }
+      }
+
+      function renderAlarms() {
+        const list = document.getElementById('alarm-list');
+        list.innerHTML = '';
+        const activeAlarms = alarms.filter(a => a.enabled);
+        document.getElementById('alarm-count').textContent = `${activeAlarms.length} aktif`;
+
+        const homeChip = document.getElementById('home-alarm-chip');
+        if (activeAlarms.length > 0) {
+          const sorted = [...activeAlarms].sort((a, b) => a.time.localeCompare(b.time));
+          document.getElementById('home-alarm-text').textContent = `${sorted[0].time}`;
+          homeChip.style.display = 'inline-flex';
+        } else {
+          homeChip.style.display = 'none';
+        }
+
+        alarms.forEach((a, idx) => {
+          const row = document.createElement('div');
+          row.className = 'list-row' + (a.enabled ? '' : ' done');
+          const txt = document.createElement('span');
+          txt.className = 'row-text';
+          txt.innerHTML = `<strong>${a.time}</strong> — ${a.label || 'Alarm'}`;
+          txt.addEventListener('click', () => {
+            alarms[idx].enabled = !alarms[idx].enabled;
+            saveJSON(ALARMS_KEY, alarms);
+            renderAlarms();
+          });
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'row-del';
+          del.textContent = '×';
+          del.addEventListener('click', () => {
+            alarms.splice(idx, 1);
+            saveJSON(ALARMS_KEY, alarms);
+            renderAlarms();
+          });
+          row.appendChild(txt);
+          row.appendChild(del);
+          list.appendChild(row);
+        });
+      }
+
+      document.getElementById('alarm-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const t = document.getElementById('alarm-time-input').value;
+        const lbl = document.getElementById('alarm-label-input').value.trim();
+        if (!t) return;
+        alarms.push({ id: 'al-' + Date.now(), time: t, label: lbl || 'Alarm', enabled: true });
+        document.getElementById('alarm-label-input').value = '';
+        saveJSON(ALARMS_KEY, alarms);
+        renderAlarms();
+        showToast(`Alarm kuruldu: ${t}`);
+      });
+
+      // ================= COUNTDOWN =================
+      let countdownData = loadJSON(COUNTDOWN_KEY, { title: '', date: '' });
+      function renderCountdown() {
+        document.getElementById('countdown-title-input').value = countdownData.title || '';
+        document.getElementById('countdown-date-input').value = countdownData.date || '';
+        if (!countdownData.date) {
+          document.getElementById('countdown-days').textContent = '--';
+          document.getElementById('countdown-label').textContent = 'Etkinlik seçilmedi';
+          return;
+        }
+        const target = new Date(countdownData.date + 'T00:00:00');
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const diff = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+        document.getElementById('countdown-days').textContent = diff >= 0 ? `${diff} gün` : `${Math.abs(diff)} gün önce`;
+        document.getElementById('countdown-label').textContent = countdownData.title || countdownData.date;
+      }
+
+      document.getElementById('countdown-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        countdownData = {
+          title: document.getElementById('countdown-title-input').value.trim(),
+          date: document.getElementById('countdown-date-input').value
+        };
+        saveJSON(COUNTDOWN_KEY, countdownData);
+        renderCountdown();
+        showToast('Geri sayım kaydedildi');
+      });
+
+      // ================= BATTERY API =================
+      if (navigator.getBattery) {
+        navigator.getBattery().then(bat => {
+          function renderBat() {
+            const pct = Math.round(bat.level * 100);
+            const charging = bat.charging ? ' ⚡' : '';
+            document.getElementById('info-battery').textContent = `${pct}%${charging}`;
+            document.getElementById('info-battery').style.display = settings.showInfo ? 'inline' : 'none';
+            document.getElementById('battery-sep').style.display = settings.showInfo ? 'inline-block' : 'none';
+          }
+          renderBat();
+          bat.addEventListener('levelchange', renderBat);
+          bat.addEventListener('chargingchange', renderBat);
+        }).catch(() => {});
+      }
+
+      // ================= BURN-IN / PIXEL SHIFT =================
+      function triggerPixelShift(isManual = false) {
+        const stage = document.getElementById('shift-stage');
+        const rx = Math.round((Math.random() - 0.5) * 20);
+        const ry = Math.round((Math.random() - 0.5) * 16);
+        document.documentElement.style.setProperty('--shift-x', `${rx}px`);
+        document.documentElement.style.setProperty('--shift-y', `${ry}px`);
+        stage.classList.remove('jiggle');
+        void stage.offsetWidth;
+        stage.classList.add('jiggle');
+        if (settings.shiftIntervalMin > 0) nextShiftAt = Date.now() + settings.shiftIntervalMin * 60 * 1000;
+        if (isManual) showToast('Ekran koruma kaydırması uygulandı');
+      }
+
+      function schedulePixelShift() {
+        clearInterval(shiftTimer);
+        if (!settings.shiftIntervalMin || settings.shiftIntervalMin <= 0) {
+          nextShiftAt = null;
+          document.documentElement.style.setProperty('--shift-x', '0px');
+          document.documentElement.style.setProperty('--shift-y', '0px');
+          document.getElementById('shift-countdown-text').textContent = 'Yanma Koruma: Kapalı';
+          return;
+        }
+        nextShiftAt = Date.now() + settings.shiftIntervalMin * 60 * 1000;
+        shiftTimer = setInterval(() => triggerPixelShift(false), settings.shiftIntervalMin * 60 * 1000);
+        updateShiftCountdown();
+      }
+
+      function updateShiftCountdown() {
+        const el = document.getElementById('shift-countdown-text');
+        if (!settings.shiftIntervalMin || !nextShiftAt) {
+          el.textContent = 'Yanma Koruma: Kapalı';
+          return;
+        }
+        const remSec = Math.max(0, Math.ceil((nextShiftAt - Date.now()) / 1000));
+        el.textContent = `Yanma Koruma: ${Math.floor(remSec / 60)}:${String(remSec % 60).padStart(2, '0')}`;
+      }
+
+      document.getElementById('btn-settings-jiggle').addEventListener('click', () => triggerPixelShift(true));
+      document.getElementById('btn-widget-jiggle').addEventListener('click', () => triggerPixelShift(true));
+
+      // ================= WAKE LOCK & FULLSCREEN =================
+      async function syncWakeLock() {
+        if (!('wakeLock' in navigator)) return;
+        try {
+          if (settings.wakeLock) {
+            if (!wakeLockSentinel) {
+              wakeLockSentinel = await navigator.wakeLock.request('screen');
+              wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+            }
+          } else if (wakeLockSentinel) {
+            await wakeLockSentinel.release();
+            wakeLockSentinel = null;
+          }
+        } catch (e) {}
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && settings.wakeLock) syncWakeLock();
+      });
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => showToast('Tam ekran bu tarayıcıda desteklenmiyor'));
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      }
+
+      document.getElementById('btn-settings-fullscreen').addEventListener('click', toggleFullscreen);
+      document.getElementById('btn-widget-fullscreen').addEventListener('click', toggleFullscreen);
+
+      // ================= SETTINGS BINDINGS =================
+      function applySettings() {
+        document.body.dataset.style = settings.clockStyle;
+        document.body.dataset.font = settings.clockFont;
+        document.body.dataset.aura = settings.aura ? 'on' : 'off';
+        document.documentElement.style.setProperty('--clock-scale', String(settings.clockScale));
+        applyEffectiveAppearance();
+
+        document.getElementById('group-sec').style.display = settings.showSeconds ? 'flex' : 'none';
+        document.getElementById('colon-ms').style.display = settings.showSeconds ? 'flex' : 'none';
+        document.getElementById('clock-info-top').style.display = settings.showInfo ? 'flex' : 'none';
+        document.getElementById('home-weather-pill').style.display = (settings.showHomeWeather && document.getElementById('weather-temp').textContent !== '--°') ? 'inline-flex' : 'none';
+
+        document.getElementById('opt-24h').checked = settings.is24h;
+        document.getElementById('opt-seconds').checked = settings.showSeconds;
+        document.getElementById('opt-info').checked = settings.showInfo;
+        document.getElementById('opt-home-weather').checked = settings.showHomeWeather;
+        document.getElementById('opt-sound').checked = settings.soundEnabled;
+        document.getElementById('opt-wakelock').checked = settings.wakeLock;
+        document.getElementById('opt-aura').checked = settings.aura;
+        document.getElementById('opt-auto-night').checked = settings.autoNight;
+        document.getElementById('opt-night-start').value = settings.nightStart;
+        document.getElementById('opt-night-end').value = settings.nightEnd;
+
+        document.getElementById('settings-bright-slider').value = settings.brightness;
+        document.getElementById('widget-bright-slider').value = settings.brightness;
+        document.getElementById('settings-bright-label').textContent = `${settings.brightness}%`;
+        document.getElementById('widget-bright-label').textContent = `${settings.brightness}%`;
+
+        document.querySelectorAll('[data-set-theme]').forEach(btn => btn.classList.toggle('active', btn.dataset.setTheme === settings.theme));
+        document.querySelectorAll('#style-group .seg-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.style === settings.clockStyle));
+        document.querySelectorAll('#font-group .seg-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.font === settings.clockFont));
+        document.querySelectorAll('#scale-group .seg-btn').forEach(btn => btn.classList.toggle('active', Number(btn.dataset.scale) === settings.clockScale));
+        document.querySelectorAll('#shift-interval-group .seg-btn').forEach(btn => btn.classList.toggle('active', Number(btn.dataset.shift) === settings.shiftIntervalMin));
+        document.querySelectorAll('#night-theme-group .seg-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.nightTheme === settings.nightTheme));
+
+        schedulePixelShift();
+        syncWakeLock();
+        lastDigits = { h1: '', h2: '', m1: '', m2: '', s1: '', s2: '' };
+        updateClock();
+      }
+
+      document.querySelectorAll('[data-set-theme]').forEach(btn => btn.addEventListener('click', () => { settings.theme = btn.dataset.setTheme; saveJSON(STORAGE_KEY, settings); applySettings(); }));
+      document.querySelectorAll('#style-group .seg-btn').forEach(btn => btn.addEventListener('click', () => { settings.clockStyle = btn.dataset.style; saveJSON(STORAGE_KEY, settings); applySettings(); }));
+      document.querySelectorAll('#font-group .seg-btn').forEach(btn => btn.addEventListener('click', () => { settings.clockFont = btn.dataset.font; saveJSON(STORAGE_KEY, settings); applySettings(); }));
+      document.querySelectorAll('#scale-group .seg-btn').forEach(btn => btn.addEventListener('click', () => { settings.clockScale = Number(btn.dataset.scale); saveJSON(STORAGE_KEY, settings); applySettings(); }));
+      document.querySelectorAll('#night-theme-group .seg-btn').forEach(btn => btn.addEventListener('click', () => { settings.nightTheme = btn.dataset.nightTheme; saveJSON(STORAGE_KEY, settings); applySettings(); }));
+
+      document.querySelectorAll('#shift-interval-group .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          settings.shiftIntervalMin = Number(btn.dataset.shift);
+          saveJSON(STORAGE_KEY, settings);
+          schedulePixelShift();
+          document.querySelectorAll('#shift-interval-group .seg-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.shift) === settings.shiftIntervalMin));
+          showToast(settings.shiftIntervalMin ? `Yanma koruma: ${settings.shiftIntervalMin} dk` : 'Yanma koruma kapatıldı');
+        });
+      });
+
+      function setBrightness(val) {
+        settings.brightness = Number(val);
+        applyEffectiveAppearance();
+        document.getElementById('settings-bright-slider').value = settings.brightness;
+        document.getElementById('widget-bright-slider').value = settings.brightness;
+        document.getElementById('settings-bright-label').textContent = `${settings.brightness}%`;
+        document.getElementById('widget-bright-label').textContent = `${settings.brightness}%`;
+        saveJSON(STORAGE_KEY, settings);
+      }
+
+      document.getElementById('settings-bright-slider').addEventListener('input', e => setBrightness(e.target.value));
+      document.getElementById('widget-bright-slider').addEventListener('input', e => setBrightness(e.target.value));
+
+      document.getElementById('opt-24h').addEventListener('change', e => { settings.is24h = e.target.checked; saveJSON(STORAGE_KEY, settings); applySettings(); });
+      document.getElementById('opt-seconds').addEventListener('change', e => { settings.showSeconds = e.target.checked; saveJSON(STORAGE_KEY, settings); applySettings(); });
+      document.getElementById('opt-info').addEventListener('change', e => { settings.showInfo = e.target.checked; saveJSON(STORAGE_KEY, settings); applySettings(); });
+      document.getElementById('opt-home-weather').addEventListener('change', e => { settings.showHomeWeather = e.target.checked; saveJSON(STORAGE_KEY, settings); applySettings(); });
+      document.getElementById('opt-aura').addEventListener('change', e => { settings.aura = e.target.checked; saveJSON(STORAGE_KEY, settings); applySettings(); });
+      document.getElementById('opt-sound').addEventListener('change', e => { settings.soundEnabled = e.target.checked; saveJSON(STORAGE_KEY, settings); if (e.target.checked) playFlipClick(); });
+      document.getElementById('opt-wakelock').addEventListener('change', e => { settings.wakeLock = e.target.checked; saveJSON(STORAGE_KEY, settings); syncWakeLock(); });
+      document.getElementById('opt-auto-night').addEventListener('change', e => { settings.autoNight = e.target.checked; saveJSON(STORAGE_KEY, settings); applyEffectiveAppearance(); showToast(e.target.checked ? 'Akıllı gece modu açıldı' : 'Akıllı gece modu kapatıldı'); });
+      document.getElementById('opt-night-start').addEventListener('change', e => { settings.nightStart = e.target.value; saveJSON(STORAGE_KEY, settings); applyEffectiveAppearance(); });
+      document.getElementById('opt-night-end').addEventListener('change', e => { settings.nightEnd = e.target.value; saveJSON(STORAGE_KEY, settings); applyEffectiveAppearance(); });
+
+      document.getElementById('btn-reset-all').addEventListener('click', () => {
+        settings = { ...DEFAULT_SETTINGS };
+        saveJSON(STORAGE_KEY, settings);
+        applySettings();
+        showToast('Ayarlar sıfırlandı');
+      });
+
+      // ================= MUSIC & VISUALIZER =================
+      const builtinTracks = [
+        { id: 'rain', title: 'Yağmur Sesi', artist: 'Yerleşik Ambient • Çevrimdışı', type: 'synth', mode: 'rain' },
+        { id: 'ocean', title: 'Okyanus Dalgaları', artist: 'Yumuşak Dalga • Dinlendirici', type: 'synth', mode: 'ocean' },
+        { id: 'brown', title: 'Derin Gece Gürültüsü', artist: 'Brown Noise • Uyku ve Odak', type: 'synth', mode: 'brown' },
+        { id: 'drone', title: 'Sıcak Ambient Pad', artist: 'Lo-Fi Sentez • Odak', type: 'synth', mode: 'drone' }
+      ];
+
+      let playlist = [...builtinTracks];
+      let trackIndex = 0;
+      let isPlaying = false;
+      let masterGain = null;
+      let activeSynthNodes = [];
+      const customAudio = new Audio();
+      customAudio.preload = 'metadata';
+
+      // Smooth canvas visualizer loop
+      const vizCanvas = document.getElementById('visualizer-canvas');
+      const vizCtx = vizCanvas.getContext('2d');
+      let vizRaf = null;
+      let vizPhase = 0;
+
+      function drawVisualizer() {
+        const w = vizCanvas.width;
+        const h = vizCanvas.height;
+        vizCtx.clearRect(0, 0, w, h);
+        const barCount = 36;
+        const gap = 5;
+        const barW = (w - gap * (barCount - 1)) / barCount;
+        const accent = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#ffffff';
+        vizPhase += isPlaying ? 0.11 : 0.02;
+
+        for (let i = 0; i < barCount; i++) {
+          const wave = Math.sin(vizPhase + i * 0.42) * 0.5 + 0.5;
+          const wave2 = Math.cos(vizPhase * 0.63 + i * 0.27) * 0.5 + 0.5;
+          const bh = isPlaying ? Math.max(5, (wave * 0.65 + wave2 * 0.35) * (h - 12)) : 4;
+          const x = i * (barW + gap);
+          const y = (h - bh) / 2;
+          vizCtx.fillStyle = accent;
+          vizCtx.globalAlpha = isPlaying ? 0.38 + wave * 0.5 : 0.18;
+          vizCtx.beginPath();
+          vizCtx.roundRect(x, y, barW, bh, 4);
+          vizCtx.fill();
+        }
+        vizCtx.globalAlpha = 1;
+        vizRaf = requestAnimationFrame(drawVisualizer);
+      }
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return '00:00';
+        return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+      }
+
+      function stopSynth() {
+        activeSynthNodes.forEach(node => {
+          try { if (node.stop) node.stop(); } catch (e) {}
+          try { if (node.disconnect) node.disconnect(); } catch (e) {}
+        });
+        activeSynthNodes = [];
+      }
+
+      function startSynth(mode) {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        stopSynth();
+
+        masterGain = ctx.createGain();
+        masterGain.gain.value = (Number(document.getElementById('music-volume').value) / 100) * 0.45;
+        masterGain.connect(ctx.destination);
+        activeSynthNodes.push(masterGain);
+
+        if (mode === 'rain' || mode === 'brown' || mode === 'ocean') {
+          const bufferSize = ctx.sampleRate * 2;
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          let lastOut = 0.0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            if (mode === 'brown' || mode === 'ocean') {
+              data[i] = (lastOut + 0.02 * white) / 1.02;
+              lastOut = data[i];
+              data[i] *= 2.8;
+            } else {
+              data[i] = white * 0.65;
+            }
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = buffer;
+          src.loop = true;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = mode === 'rain' ? 'bandpass' : 'lowpass';
+          filter.frequency.value = mode === 'rain' ? 1100 : (mode === 'ocean' ? 420 : 280);
+          filter.Q.value = 0.5;
+
+          if (mode === 'ocean') {
+            const lfo = ctx.createOscillator();
+            const lfoGain = ctx.createGain();
+            lfo.frequency.value = 0.14;
+            lfoGain.gain.value = 260;
+            lfo.connect(lfoGain);
+            lfoGain.connect(filter.frequency);
+            lfo.start();
+            activeSynthNodes.push(lfo, lfoGain);
+          }
+
+          src.connect(filter);
+          filter.connect(masterGain);
+          src.start();
+          activeSynthNodes.push(src, filter);
+        } else {
+          [110, 164.81, 220].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = idx === 1 ? 'triangle' : 'sine';
+            osc.frequency.value = freq;
+            g.gain.value = idx === 0 ? 0.25 : 0.12;
+            const filt = ctx.createBiquadFilter();
+            filt.type = 'lowpass';
+            filt.frequency.value = 460;
+            osc.connect(filt);
+            filt.connect(g);
+            g.connect(masterGain);
+            osc.start();
+            activeSynthNodes.push(osc, g, filt);
+          });
+        }
+      }
+
+      function renderTrackPills() {
+        const container = document.getElementById('track-pills');
+        container.innerHTML = '';
+        playlist.forEach((tr, idx) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'pill-btn' + (idx === trackIndex ? ' active' : '');
+          b.textContent = tr.title;
+          b.addEventListener('click', () => selectTrack(idx, true));
+          container.appendChild(b);
+        });
+      }
+
+      function updateMusicUI() {
+        const tr = playlist[trackIndex];
+        document.getElementById('track-title').textContent = tr.title;
+        document.getElementById('track-artist').textContent = tr.artist;
+        document.getElementById('music-status-badge').textContent = isPlaying ? 'Çalıyor' : 'Duraklatıldı';
+        document.getElementById('album-art').classList.toggle('playing', isPlaying);
+
+        const playIcon = document.getElementById('play-icon');
+        playIcon.innerHTML = isPlaying
+          ? '<rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect>'
+          : '<polygon points="6 4 20 12 6 20 6 4"></polygon>';
+
+        const eq = document.getElementById('home-music-eq');
+        eq.classList.toggle('playing', isPlaying);
+        eq.classList.toggle('paused', !isPlaying);
+        document.getElementById('home-music-label').textContent = isPlaying ? tr.title : 'Müzik: Kapalı';
+
+        if (tr.type === 'synth') {
+          document.getElementById('music-dur-time').textContent = 'Sürekli';
+          document.getElementById('music-cur-time').textContent = isPlaying ? 'Canlı' : '00:00';
+          document.getElementById('music-progress').value = isPlaying ? 50 : 0;
+        }
+
+        if ('mediaSession' in navigator) {
+          try {
+            navigator.mediaSession.metadata = new MediaMetadata({ title: tr.title, artist: tr.artist, album: 'Tab A8 Flip Clock' });
+            navigator.mediaSession.setActionHandler('play', () => playCurrent());
+            navigator.mediaSession.setActionHandler('pause', () => pauseCurrent());
+            navigator.mediaSession.setActionHandler('previoustrack', () => selectTrack((trackIndex - 1 + playlist.length) % playlist.length, true));
+            navigator.mediaSession.setActionHandler('nexttrack', () => selectTrack((trackIndex + 1) % playlist.length, true));
+          } catch (e) {}
+        }
+        renderTrackPills();
+      }
+
+      function playCurrent() {
+        const tr = playlist[trackIndex];
+        isPlaying = true;
+        if (tr.type === 'synth') {
+          customAudio.pause();
+          startSynth(tr.mode);
+        } else {
+          stopSynth();
+          if (customAudio.src !== tr.url) customAudio.src = tr.url;
+          customAudio.volume = Number(document.getElementById('music-volume').value) / 100;
+          customAudio.play().catch(() => { isPlaying = false; showToast('Ses dosyası başlatılamadı'); });
+        }
+        updateMusicUI();
+      }
+
+      function pauseCurrent() {
+        isPlaying = false;
+        stopSynth();
+        customAudio.pause();
+        updateMusicUI();
+      }
+
+      function selectTrack(idx, autoplay) {
+        trackIndex = idx;
+        if (autoplay) playCurrent();
+        else { stopSynth(); customAudio.pause(); isPlaying = false; updateMusicUI(); }
+      }
+
+      document.getElementById('btn-play-pause').addEventListener('click', () => isPlaying ? pauseCurrent() : playCurrent());
+      document.getElementById('home-music-toggle').addEventListener('click', () => isPlaying ? pauseCurrent() : playCurrent());
+      document.getElementById('btn-prev-track').addEventListener('click', () => selectTrack((trackIndex - 1 + playlist.length) % playlist.length, isPlaying));
+      document.getElementById('btn-next-track').addEventListener('click', () => selectTrack((trackIndex + 1) % playlist.length, isPlaying));
+
+      document.getElementById('music-volume').addEventListener('input', (e) => {
+        const v = Number(e.target.value) / 100;
+        customAudio.volume = v;
+        if (masterGain) masterGain.gain.value = v * 0.45;
+      });
+
+      document.getElementById('music-progress').addEventListener('input', (e) => {
+        if (playlist[trackIndex]?.type === 'file' && Number.isFinite(customAudio.duration)) {
+          customAudio.currentTime = (Number(e.target.value) / 100) * customAudio.duration;
+        }
+      });
+
+      customAudio.addEventListener('timeupdate', () => {
+        if (playlist[trackIndex]?.type !== 'file') return;
+        const dur = customAudio.duration || 0;
+        document.getElementById('music-cur-time').textContent = formatTime(customAudio.currentTime);
+        document.getElementById('music-dur-time').textContent = formatTime(dur);
+        if (dur > 0) document.getElementById('music-progress').value = (customAudio.currentTime / dur) * 100;
+      });
+
+      customAudio.addEventListener('ended', () => selectTrack((trackIndex + 1) % playlist.length, true));
+
+      document.getElementById('audio-file-input').addEventListener('change', (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        files.forEach(file => {
+          playlist.push({
+            id: 'file-' + Date.now() + '-' + Math.random(),
+            title: file.name.replace(/\.[^.]+$/, ''),
+            artist: 'Cihaz Dosyası',
+            type: 'file',
+            url: URL.createObjectURL(file)
+          });
+        });
+        selectTrack(playlist.length - files.length, true);
+        showToast(`${files.length} müzik dosyası eklendi`);
+        e.target.value = '';
+      });
+
+      // ================= POMODORO =================
+      let pomoDuration = 25 * 60, pomoLeft = 25 * 60, pomoInterval = null;
+      function renderPomo() {
+        document.getElementById('pomo-display').textContent = `${String(Math.floor(pomoLeft / 60)).padStart(2, '0')}:${String(pomoLeft % 60).padStart(2, '0')}`;
+        document.getElementById('btn-pomo-start').textContent = pomoInterval ? 'Duraklat' : 'Başlat';
+        const pct = pomoDuration > 0 ? (pomoLeft / pomoDuration) * 100 : 0;
+        document.getElementById('pomo-bar-fill').style.width = `${pct}%`;
+      }
+
+      document.querySelectorAll('[data-pomo]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-pomo]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          clearInterval(pomoInterval); pomoInterval = null;
+          pomoDuration = Number(btn.dataset.pomo) * 60;
+          pomoLeft = pomoDuration;
+          renderPomo();
+        });
+      });
+
+      document.getElementById('btn-pomo-start').addEventListener('click', () => {
+        if (pomoInterval) { clearInterval(pomoInterval); pomoInterval = null; }
+        else {
+          pomoInterval = setInterval(() => {
+            if (pomoLeft > 0) { pomoLeft--; renderPomo(); }
+            else { clearInterval(pomoInterval); pomoInterval = null; renderPomo(); playAlarmChime(); showToast('Odak süresi tamamlandı!'); }
+          }, 1000);
+        }
+        renderPomo();
+      });
+
+      document.getElementById('btn-pomo-reset').addEventListener('click', () => {
+        clearInterval(pomoInterval); pomoInterval = null; pomoLeft = pomoDuration; renderPomo();
+      });
+
+      // ================= STOPWATCH WITH LAPS =================
+      let swElapsed = 0, swTimer = null, swLast = 0, swLaps = [];
+      function formatSW(ms) {
+        const td = Math.floor(ms / 100);
+        const d = td % 10;
+        const ts = Math.floor(td / 10);
+        return `${String(Math.floor(ts / 60)).padStart(2, '0')}:${String(ts % 60).padStart(2, '0')}.${d}`;
+      }
+
+      function renderSW() {
+        document.getElementById('sw-display').textContent = formatSW(swElapsed);
+        document.getElementById('btn-sw-start').textContent = swTimer ? 'Durdur' : 'Başlat';
+        document.getElementById('sw-badge').textContent = swTimer ? 'Çalışıyor' : (swElapsed > 0 ? 'Duraklatıldı' : 'Hazır');
+        const lapEl = document.getElementById('sw-laps');
+        lapEl.innerHTML = '';
+        swLaps.forEach((lap, idx) => {
+          const row = document.createElement('div');
+          row.className = 'lap-row';
+          row.innerHTML = `<span>Tur ${swLaps.length - idx}</span><span>${formatSW(lap)}</span>`;
+          lapEl.appendChild(row);
+        });
+      }
+
+      document.getElementById('btn-sw-start').addEventListener('click', () => {
+        if (swTimer) { clearInterval(swTimer); swTimer = null; }
+        else {
+          swLast = Date.now();
+          swTimer = setInterval(() => { swElapsed += Date.now() - swLast; swLast = Date.now(); renderSW(); }, 100);
+        }
+        renderSW();
+      });
+
+      document.getElementById('btn-sw-lap').addEventListener('click', () => {
+        if (swElapsed <= 0) return;
+        swLaps.unshift(swElapsed);
+        renderSW();
+      });
+
+      document.getElementById('btn-sw-reset').addEventListener('click', () => {
+        clearInterval(swTimer); swTimer = null; swElapsed = 0; swLaps = []; renderSW();
+      });
+
+      // ================= QUICK TASKS =================
+      let tasks = loadJSON(TASKS_KEY, []);
+      function renderTasks() {
+        const list = document.getElementById('task-list');
+        list.innerHTML = '';
+        tasks.forEach((t, idx) => {
+          const row = document.createElement('div');
+          row.className = 'list-row' + (t.done ? ' done' : '');
+          const span = document.createElement('span');
+          span.className = 'row-text';
+          span.textContent = t.text;
+          span.addEventListener('click', () => { tasks[idx].done = !tasks[idx].done; saveJSON(TASKS_KEY, tasks); renderTasks(); });
+          const del = document.createElement('button');
+          del.type = 'button'; del.className = 'row-del'; del.textContent = '×';
+          del.addEventListener('click', () => { tasks.splice(idx, 1); saveJSON(TASKS_KEY, tasks); renderTasks(); });
+          row.appendChild(span); row.appendChild(del); list.appendChild(row);
+        });
+        document.getElementById('task-count').textContent = `${tasks.length} not`;
+      }
+
+      document.getElementById('task-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inp = document.getElementById('task-input');
+        const text = inp.value.trim();
+        if (!text) return;
+        tasks.unshift({ text, done: false });
+        inp.value = '';
+        saveJSON(TASKS_KEY, tasks);
+        renderTasks();
+      });
+
+      // ================= BOOT =================
+      applySettings();
+      updateMusicUI();
+      renderAlarms();
+      renderCountdown();
+      renderPomo();
+      renderSW();
+      renderTasks();
+      updateWorldClocks();
+      fetchWeather();
+      if (vizRaf) cancelAnimationFrame(vizRaf);
+      drawVisualizer();
+      setInterval(updateClock, 1000);
+    })();
+  </script>
+</body>
+</html>
