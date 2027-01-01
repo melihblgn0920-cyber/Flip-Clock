@@ -1,0 +1,51 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Kodlari indir
+        uses: actions/checkout@v4
+
+      - name: Node.js 20 kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Java 17 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Android SDK hazirla
+        uses: android-actions/setup-android@v3
+
+      - name: Bagimliliklari yukle
+        run: npm install --no-audit --no-fund
+
+      - name: Capacitor Android projesini olustur
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: APK derle (Debug)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: APK dosyasini yukle (Artifacts)
+        uses: actions/upload-artifact@v4
+        with:
+          name: tab-a8-flip-clock-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
