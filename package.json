@@ -1,0 +1,16 @@
+{
+  "name": "tab-a8-flip-clock",
+  "version": "2.0.0",
+  "description": "Samsung Galaxy Tab A8 Flip Clock - Capacitor Android Wrapper",
+  "scripts": {
+    "cap:add": "npx cap add android",
+    "cap:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}

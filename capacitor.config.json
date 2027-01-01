@@ -1,0 +1,12 @@
+{
+  "appId": "com.taba8.flipclock",
+  "appName": "Tab A8 Flip Clock",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#000000",
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
