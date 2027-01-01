@@ -24,9 +24,6 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Android SDK hazirla
-        uses: android-actions/setup-android@v3
-
       - name: Bagimliliklari yukle
         run: npm install --no-audit --no-fund
 
